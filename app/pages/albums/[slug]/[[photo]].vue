@@ -205,15 +205,42 @@ function selectPhoto(id: string) {
 
 const transition = useViewTransition()
 
+/**
+ * 等到網址真的離開單張照片（`photo` 參數消失）。
+ *
+ * `router.back()` 是丟一個 popstate 就回來，不等導頁完成。直接把它放進轉場的 update 裡，
+ * 瀏覽器拍「新快照」時燈箱還開著，新舊兩張一樣 —— 離場的形變就整個不見了。
+ * 以前頁面會整個重建，時序剛好被拖慢才沒露餡；頁面改成同一個實例後就必須明確等它。
+ * 加上逾時，萬一導頁被攔下，轉場也不會卡住整個畫面。
+ */
+function routeLeftPhoto() {
+  return new Promise<void>((resolve) => {
+    const stop = watch(() => route.params.photo, (photo) => {
+      if (!photo)
+        done()
+    })
+    const timer = setTimeout(done, 1000)
+    function done() {
+      stop()
+      clearTimeout(timer)
+      resolve()
+    }
+  })
+}
+
+const router = useRouter()
+
 function closeLightbox() {
   // 從照片牆點進來的用 back，捲動位置才會還原；深連結直接進來就導回相簿
   const from = (history.state as { back?: string } | null)?.back
 
   transition(async () => {
+    const left = routeLeftPhoto()
     if (from?.startsWith(base.value))
-      useRouter().back()
+      router.back()
     else
       await navigateTo(base.value)
+    await left
   })
 }
 
@@ -285,6 +312,7 @@ useSeoMeta({
         :photos="photos"
         :base-path="base"
         :layout="effectiveLayout"
+        :active-id="activeId"
       />
 
       <p

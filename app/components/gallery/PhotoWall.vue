@@ -11,7 +11,9 @@ const props = withDefaults(defineProps<{
   /** 相簿頁面路徑；點下去進燈箱（可選參數路由） */
   basePath: string
   layout?: WallLayout
-}>(), { layout: DEFAULT_WALL_LAYOUT })
+  /** 燈箱目前看的那一張；關閉時縮回它的縮圖 */
+  activeId?: string | null
+}>(), { layout: DEFAULT_WALL_LAYOUT, activeId: null })
 
 // runtime config 不會變，setup 當下取值即可；包成 computed 只會留著惰性求值的地雷
 const cloudName = useRuntimeConfig().public.cloudinaryCloudName
@@ -32,6 +34,21 @@ const morphId = ref<string | null>(null)
 function morphName(photoId: string) {
   return !lightboxOpen.value && morphId.value === photoId ? 'photo' : undefined
 }
+
+/**
+ * 燈箱裡換到別張時，離場要縮回「現在這張」的縮圖，而不是最初點開的那張。
+ *
+ * 只有那格在視窗內才接手：燈箱開著時照片牆不會捲動，所以現在看得到 ＝ 關閉時看得到。
+ * 在視窗外就不掛名字，燈箱單純淡出 —— 硬形變只會看到大圖飛出畫面外。
+ */
+watch(() => props.activeId, (id) => {
+  if (!id || !import.meta.client)
+    return
+
+  const cell = wall.value?.querySelector(`a[href$="/${id}"]`)
+  const rect = cell?.getBoundingClientRect()
+  morphId.value = rect && rect.bottom > 0 && rect.top < window.innerHeight ? id : null
+})
 
 /**
  * Masonry 自己分欄，不用 CSS `columns`。
