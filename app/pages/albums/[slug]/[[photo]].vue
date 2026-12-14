@@ -22,6 +22,21 @@ interface AlbumPayload {
  * 預設值，手機版型卡在 justified），重則整頁 500（NUXT_E1001，深連結單張照片時必現）。
  * 不 await 不影響 SSR／預渲染：Nuxt 本來就會等所有 asyncData 解析完才渲染。
  */
+/**
+ * 同一本相簿的 `/albums/x` 與 `/albums/x/{id}` 必須是**同一個頁面實例**。
+ *
+ * Nuxt 預設的 page key 是「把參數代入後的路徑」，`photo` 一變 key 就變 —— 開關燈箱會把整頁
+ * 重建：已經捲出來的切片退回第一頁（30 張），捲動位置被夾在短了一截的頁面中間。
+ * 實測 285 張捲到底開最後一張再關閉：頁高 17661 → 4209，停在 1748。
+ *
+ * 同理，捲動也交給燈箱自己管：開燈箱時照片牆原地不動，關掉就是原本的位置，
+ * 不需要 router 的 savedPosition（它在頁面重建時本來就還原不回去）。
+ */
+definePageMeta({
+  key: route => `album:${route.params.slug}`,
+  scrollToTop: (to, from) => to.params.slug !== from.params.slug,
+})
+
 const route = useRoute()
 const slug = computed(() => route.params.slug as string)
 const photoId = computed(() => (route.params.photo as string | undefined) || null)
