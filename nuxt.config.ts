@@ -94,10 +94,12 @@ export default defineNuxtConfig({
   },
 
   fonts: {
+    adobe: { id: 'zyp0lum' },
     families: [
-      { name: 'Instrument Serif', provider: 'google', weights: [400] },
-      { name: 'Noto Serif TC', provider: 'google', weights: [400] },
-      { name: 'Noto Sans TC', provider: 'google', weights: [400] },
+      { name: 'Avenir Next LT Pro', provider: 'adobe', weights: [700], styles: ['normal'] },
+      { name: 'Afacad', provider: 'google', weights: [400], styles: ['normal'] },
+      // 中文放在兩組字型的第二順位，需明確產生 @font-face。
+      { name: 'Noto Sans TC', provider: 'google', weights: [400, 700], styles: ['normal'], global: true },
     ],
   },
 

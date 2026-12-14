@@ -292,7 +292,7 @@ useSeoMeta({
 
       <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 class="font-display text-[clamp(40px,6vw,88px)] leading-[1.05] tracking-[-0.02em]">
+          <h1 class="font-display text-[clamp(28px,9.5vw,40px)] leading-[1.05] font-semibold sm:text-[clamp(40px,6vw,88px)]">
             {{ album.name }}
           </h1>
           <p class="mt-2 text-[15px] text-haze">

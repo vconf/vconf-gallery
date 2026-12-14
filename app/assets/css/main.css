@@ -17,8 +17,8 @@
   --color-vue: #3ebf8f;
   --color-violet: #863bff;
 
-  --font-display: "Instrument Serif", "Noto Serif TC", serif;
-  --font-sans: "Noto Sans TC", system-ui, sans-serif;
+  --font-display: "Avenir Next LT Pro", "Avenir Next", "Noto Sans TC", sans-serif;
+  --font-sans: "Afacad", "Noto Sans TC", sans-serif;
 }
 
 html {
@@ -29,6 +29,7 @@ body {
   background-color: var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-sans);
+  letter-spacing: 0.02em;
   -webkit-font-smoothing: antialiased;
 }
 

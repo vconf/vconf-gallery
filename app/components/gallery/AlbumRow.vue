@@ -24,7 +24,7 @@ function formatDate(date: string | null) {
     class="group flex items-center justify-between gap-6 border-t border-white/8 py-7 transition-colors hover:border-vue/40"
   >
     <div class="min-w-0">
-      <h2 class="font-display text-[clamp(28px,4vw,44px)] leading-[1.1] tracking-[-0.02em]">
+      <h2 class="font-display text-[clamp(28px,4vw,44px)] leading-[1.1] font-semibold">
         {{ album.name }}
       </h2>
       <p class="mt-1 text-[13px] text-haze">

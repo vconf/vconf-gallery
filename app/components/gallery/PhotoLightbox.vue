@@ -146,6 +146,9 @@ function go(id: string | null) {
 }
 
 useEventListener(window, 'keydown', (e: KeyboardEvent) => {
+  if (!props.photo)
+    return
+
   if (e.key === 'Escape') {
     emit('close')
   }
@@ -207,7 +210,7 @@ watch(() => props.warmupPhotos, (photos) => {
     -->
     <Transition
       enter-active-class="transition-opacity duration-300"
-      leave-active-class="transition-opacity duration-150"
+      leave-active-class="lightbox-leave transition-opacity duration-150"
       enter-from-class="opacity-0"
       leave-to-class="opacity-0"
     >
@@ -395,6 +398,11 @@ watch(() => props.warmupPhotos, (photos) => {
 .stage {
   width: min(100%, calc((100svh - 8rem) * var(--ar)));
   aspect-ratio: var(--ar);
+}
+
+/* Vue 會保留淡出中的燈箱。舊快照已有大圖，新快照只讓縮圖持有 photo，背景照常淡出。 */
+:root[data-view-transition="photo"] .lightbox-leave .stage {
+  display: none;
 }
 
 /**
