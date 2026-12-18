@@ -94,6 +94,26 @@ button:not(:disabled),
   object-fit: cover;
 }
 
+/*
+ * 燈箱暗底（PhotoLightbox 的 `.lightbox-overlay`）跟照片形變同一條時間軸，
+ * 照片放大的同時背景暗下來、縮回的同時亮回去，才是一個動作。
+ */
+::view-transition-group(lightbox-bg),
+::view-transition-old(lightbox-bg),
+::view-transition-new(lightbox-bg) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * 照片一定要疊在暗底上面。
+ * 打開時 photo 出現在舊快照、lightbox-bg 只在新快照，瀏覽器預設會把只在新快照的群組
+ * 排在後面（也就是上面），暗底就會蓋住正在放大的照片。
+ */
+::view-transition-group(photo) {
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -46,10 +46,14 @@ function saveDataOn(): boolean {
 /**
  * 點下去之後最多等大圖多久才開始形變。
  *
- * 滑過縮圖時通常就已經抓完，這裡是立刻回來的；網路很慢時寧可用墊底縮圖先形變，
- * 也不要讓點擊之後畫面完全不動。
+ * 滑過縮圖時通常就已經抓完，這裡是立刻回來的；沒抓完就用墊底縮圖先形變，
+ * 大圖到了燈箱自己會換上去。
+ *
+ * 原本是 800ms，實測沒預抓到的那張（點得快、手機）點下去要等 200~240ms 畫面才開始動，
+ * 那段完全靜止正是「卡」的感覺。點擊到有反應要壓在 100~150ms 內才算即時；
+ * 而墊底縮圖是照片牆同一份 h960，桌機上跟大圖的差距只是最後一點銳利度。
  */
-const PRELOAD_TIMEOUT = 800
+const PRELOAD_TIMEOUT = 150
 
 /** 載完並解碼。decode() 可能永遠不 resolve（見 PhotoWall 的 syncLoaded），所以一定要 race */
 function settle(img: HTMLImageElement): Promise<void> {

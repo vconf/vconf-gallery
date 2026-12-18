@@ -289,8 +289,15 @@ Nuxt 的自動轉場**只用在真的換頁**（首頁 ↔ 相簿）。同一本
   `@click` 前面，它檢查 `defaultPrevented` 時我們還沒 `preventDefault`，於是自己 `router.push` ——
   導頁發生在轉場**之外**，等轉場開始時燈箱早就開了，舊快照裡沒有縮圖，形變整個消失。
   以前看起來正常只是剛好贏了競速，點下去到開始轉場之間多任何一點等待就會輸。
-- **大圖到手才開始轉場**（`usePhotoWarmup().preload()`，最多等 800ms）。新快照才會拍到清晰的大圖，
+- **大圖到手才開始轉場**（`usePhotoWarmup().preload()`，最多等 150ms —— 原本 800ms，
+  沒預抓到時點下去 200ms 以上畫面完全不動，比形變落在墊底縮圖上更像卡頓）。新快照才會拍到清晰的大圖，
   而不是墊底縮圖；燈箱在換照片時若 `<img>` 已經 `complete` 就當下亮出來，不等 decode。
+
+**燈箱暗底也是轉場的一部分**（`view-transition-name: lightbox-bg`，曲線與 `photo` 相同）。
+暗底若交給 Vue `<Transition>` 自己淡，會跟形變各跑各的：打開時新快照拍到的是 opacity 0 的燈箱，
+照片放大完背景才「啪」地暗下來；關閉時背景瞬間亮回去、照片才開始縮。rAF 量起來完全正常（16.7ms），
+只有逐幀錄影看得出來。形變期間（`data-view-transition="photo"`）燈箱的 Vue 淡入淡出一律關掉，
+`::view-transition-group(photo)` 要 `z-index: 1`，否則只在新快照的暗底會蓋住正在放大的照片。
 
 **`experimental.navigationRepaint` 必須維持 `false`。** Nuxt 預設在每次導頁的 `beforeResolve`
 等「下一個 rAF 或 100ms」讓瀏覽器重繪；但轉場的 update callback 執行期間瀏覽器暫停繪製、rAF 不會來，

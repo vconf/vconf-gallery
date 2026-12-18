@@ -217,7 +217,7 @@ watch(() => props.warmupPhotos, (photos) => {
       <div
         v-if="photo"
         ref="overlay"
-        class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black py-16"
+        class="lightbox-overlay fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black py-16"
         role="dialog"
         aria-modal="true"
         :aria-label="photo.caption ?? '照片檢視'"
@@ -400,8 +400,31 @@ watch(() => props.warmupPhotos, (photos) => {
   aspect-ratio: var(--ar);
 }
 
-/* Vue 會保留淡出中的燈箱。舊快照已有大圖，新快照只讓縮圖持有 photo，背景照常淡出。 */
-:root[data-view-transition="photo"] .lightbox-leave .stage {
+/*
+ * 燈箱的暗底也交給 View Transition，跟照片形變走同一條時間軸（曲線在 main.css）。
+ *
+ * 原本暗底靠 Vue <Transition> 的 opacity 淡入淡出，跟形變是兩套各跑各的：
+ * - 打開：拍新快照時燈箱還在 enter-from（opacity 0），形變的 260ms 裡背景一直是亮的照片牆，
+ *   形變結束後暗底才補上來 —— 看起來是「先放大、再啪一下變暗」兩段。
+ * - 關閉：暗底不在快照裡，一進轉場就沒了，照片牆瞬間亮回來，照片才開始縮。
+ * 逐幀錄影看得很清楚，rAF 間隔卻是正常的 16.7ms —— 不是掉幀，是兩段動畫沒對齊。
+ *
+ * 所以形變期間（`data-view-transition="photo"`）：
+ * - 打開：暗底直接是不透明的，由 ::view-transition-new(lightbox-bg) 淡入；
+ * - 關閉：暗底直接不顯示，只留在舊快照裡，由 ::view-transition-old(lightbox-bg) 淡出。
+ * transition 一併關掉：Vue 量到 0 秒就不會另外再跑一次自己的淡入淡出。
+ * 不支援 View Transition 的瀏覽器不會帶這個標記，仍然走 Vue 的淡入淡出。
+ */
+.lightbox-overlay {
+  view-transition-name: lightbox-bg;
+}
+
+:root[data-view-transition="photo"] .lightbox-overlay {
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+:root[data-view-transition="photo"] .lightbox-overlay.lightbox-leave {
   display: none;
 }
 
