@@ -43,6 +43,15 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    /**
+     * CSS 全部合進 entry，不依頁面拆檔。
+     *
+     * 拆檔時相簿頁元件的 CSS（`_photo_.css`，2KB）不在 HTML 的 <link> 裡，是 JS 執行後才由
+     * Vite 的 preload 補抓，而且排在一串字型後面 —— 頁面元件要等它到了才會載入、hydrate，
+     * 照片牆的圖也要等 hydration 才顯示。實測它 408ms 才發出、1045ms 才回來，LCP 的
+     * render delay 有 847ms。這個站只有兩個公開頁面，拆檔省下的位元組微不足道。
+     */
+    build: { cssCodeSplit: false },
   },
 
   // 原生 View Transition：轉場交給瀏覽器做，比自己用 CSS class 疊 transition 穩，
