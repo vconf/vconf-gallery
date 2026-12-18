@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useDocumentVisibility, useElementVisibility, useMediaQuery, usePreferredReducedMotion } from '@vueuse/core'
-import { photoUrl, stripSrcSet } from '#shared/utils/photo'
+import { photoUrl, stripSrcSet, wallSrcSet } from '#shared/utils/photo'
 
 export interface StripPhoto {
   id: string
@@ -18,10 +18,22 @@ export interface StripPhoto {
 
 const props = defineProps<{
   photos: StripPhoto[]
+  /**
+   * 跟照片牆共用同一份縮圖（h480／h960），而不是跑馬燈自己的 h320／h640。
+   *
+   * 相簿頁的跑馬燈就是照片牆的前 12 張：各用各的尺寸等於同一張照片抓兩次。
+   * 實測 DPR2 下首屏多抓 12 張 h640（592KB），其中 10 張照片牆本來就在抓 h960 ——
+   * 換成同一組 srcset 就命中瀏覽器快取，淨省約 400KB。
+   * 首頁的跑馬燈與照片牆不是同一批照片，維持較小的 h320／h640。
+   */
+  shareWallCache?: boolean
 }>()
 
 // runtime config 不會變，setup 當下取值即可；包成 computed 只會留著惰性求值的地雷
 const cloudName = useRuntimeConfig().public.cloudinaryCloudName
+
+const srcSet = (id: string) => (props.shareWallCache ? wallSrcSet(cloudName, id) : stripSrcSet(cloudName, id))
+const src = (id: string) => photoUrl(cloudName, id, props.shareWallCache ? 'h480' : 'h320')
 const root = ref<HTMLElement | null>(null)
 
 /**
@@ -95,8 +107,8 @@ const track = computed(() => [
         :aria-label="photo.clone ? undefined : photo.label"
       >
         <img
-          :src="photoUrl(cloudName, photo.id, 'h320')"
-          :srcset="stripSrcSet(cloudName, photo.id)"
+          :src="src(photo.id)"
+          :srcset="srcSet(photo.id)"
           alt=""
           loading="lazy"
           decoding="async"

@@ -47,7 +47,12 @@ export default defineNuxtConfig({
 
   // 原生 View Transition：轉場交給瀏覽器做，比自己用 CSS class 疊 transition 穩，
   // 也不會在切換當下同時存在兩份 DOM 造成跳動。不支援的瀏覽器會直接略過，不需要 fallback。
-  experimental: { viewTransition: true },
+  //
+  // `navigationRepaint` 一定要關。Nuxt 預設在每次導頁的 beforeResolve 等「下一個 rAF 或 100ms」，
+  // 讓瀏覽器先重繪一次。但這個站的導頁幾乎都包在 startViewTransition 裡，update callback
+  // 執行期間瀏覽器暫停繪製、rAF 不會觸發 —— 每次都等滿 100ms 逾時，畫面凍在舊快照上。
+  // 實測開／關燈箱點下去到形變開始是 120~150ms，關掉後回到約 20ms。
+  experimental: { viewTransition: true, navigationRepaint: false },
 
   nitro: {
     // 不寫死 preset：在 Vercel 上 build 時 Nitro 會自動偵測成 `vercel`，

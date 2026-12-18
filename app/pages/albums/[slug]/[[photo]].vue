@@ -265,6 +265,7 @@ useSeoMeta({
   <div v-if="album">
     <GalleryContactStrip
       :photos="stripPhotos"
+      share-wall-cache
       class="mb-10"
     />
 
